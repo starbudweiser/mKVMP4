@@ -29,24 +29,42 @@ final class Control: @unchecked Sendable {
     private var process: Process?
     private var paused = false
     private var stopped = false
+    private var pausedSince: Date?
+    private var pausedBefore = 0.0
 
     var isCancelled: Bool { lock.withLock { stopped } }
+    /// Temps passé en pause, à retirer pour mesurer la vitesse.
+    var pausedSeconds: Double { lock.withLock { pausedBefore + (pausedSince.map { Date().timeIntervalSince($0) } ?? 0) } }
 
     func attach(_ p: Process) {
         lock.withLock {
             process = p
-            if stopped { p.terminate() } else if paused { kill(p.processIdentifier, SIGSTOP) }
+            if stopped { kill(p.processIdentifier, SIGKILL) } else if paused { kill(p.processIdentifier, SIGSTOP) }
         }
     }
 
     func detach() { lock.withLock { process = nil } }
 
-    func pause() { lock.withLock { paused = true; if let p = process, p.isRunning { kill(p.processIdentifier, SIGSTOP) } } }
-    func resume() { lock.withLock { paused = false; if let p = process, p.isRunning { kill(p.processIdentifier, SIGCONT) } } }
+    func pause() {
+        lock.withLock {
+            paused = true
+            if pausedSince == nil { pausedSince = Date() }
+            if let p = process, p.isRunning { kill(p.processIdentifier, SIGSTOP) }
+        }
+    }
+    func resume() {
+        lock.withLock {
+            paused = false
+            if let since = pausedSince { pausedBefore += Date().timeIntervalSince(since); pausedSince = nil }
+            if let p = process, p.isRunning { kill(p.processIdentifier, SIGCONT) }
+        }
+    }
+    /// Arrêt immédiat : sur SIGTERM, ffmpeg 8.0 traite tout le reste du fichier avant de sortir.
+    /// Le fichier partiel est supprimé de toute façon.
     func cancel() {
         lock.withLock {
             stopped = true
-            if let p = process, p.isRunning { p.terminate(); kill(p.processIdentifier, SIGCONT) }
+            if let p = process, p.isRunning { kill(p.processIdentifier, SIGKILL) }
         }
     }
 }
@@ -117,7 +135,7 @@ struct Converter {
             cleanUp()
             let args = Planner.arguments(plan, options, input: source.path, output: part.path,
                                          subtitleFiles: subtitleParts.mapValues(\.path), encoder: encoder)
-            run = ffmpeg(args, duration: info.videoDuration, control: control, progress: progress)
+            run = ffmpeg(args, duration: info.videoDuration, fps: info.video?.fps ?? 0, control: control, progress: progress)
             if control.isCancelled { cleanUp(); return .cancelled }
             if run.status == 0 { break }
         }
@@ -179,7 +197,7 @@ struct Converter {
 
     private struct RunResult { var status: Int32; var log: String }
 
-    private func ffmpeg(_ args: [String], duration: Double, control: Control,
+    private func ffmpeg(_ args: [String], duration: Double, fps: Double, control: Control,
                         progress: @escaping @Sendable (Double, Double) -> Void) -> RunResult {
         let p = Process()
         p.executableURL = tools.ffmpeg
@@ -190,6 +208,7 @@ struct Converter {
         p.standardOutput = out
         p.standardError = err
         p.standardInput = FileHandle.nullDevice
+        let began = Date(), pausedAtStart = control.pausedSeconds
         do { try p.run() } catch { return RunResult(status: -1, log: error.localizedDescription) }
         control.attach(p)
         defer { control.detach() }
@@ -210,6 +229,8 @@ struct Converter {
             done.leave()
         }
         var buffer = ""
+        // « out_time » suit la piste la plus en retard (un sous-titre isolé le bloque) : on compte les images vidéo.
+        let frames = duration * fps
         var fraction = 0.0, speed = 0.0
         while true {
             let data = out.fileHandleForReading.availableData
@@ -221,8 +242,13 @@ struct Converter {
                 let kv = line.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
                 guard kv.count == 2 else { continue }
                 switch kv[0] {
-                case "out_time_us": if duration > 0, let us = Double(kv[1]) { fraction = min(max(us / 1_000_000 / duration, 0), 1) }
-                case "speed": speed = Double(kv[1].replacingOccurrences(of: "x", with: "")) ?? speed
+                case "frame":
+                    guard frames >= 1, let n = Double(kv[1]) else { break }
+                    fraction = min(n / frames, 1)
+                    let active = Date().timeIntervalSince(began) - (control.pausedSeconds - pausedAtStart)
+                    speed = active > 0.05 ? fraction * duration / active : 0
+                case "out_time_us": if frames < 1, duration > 0, let us = Double(kv[1]) { fraction = min(max(us / 1_000_000 / duration, 0), 1) }
+                case "speed": if frames < 1 { speed = Double(kv[1].replacingOccurrences(of: "x", with: "")) ?? speed }
                 case "progress": progress(fraction, speed)
                 default: break
                 }

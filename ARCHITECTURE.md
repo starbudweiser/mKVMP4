@@ -54,6 +54,8 @@ Une vidéo dont le format passe mal en MP4 (VC-1 par exemple) est copiée avec u
 - Le nom d'un fichier .SRT ne reprend de la langue annoncée que des lettres, des chiffres et des tirets.
 - `ffmpeg` et `ffprobe` n'acceptent que le protocole `file` en entrée, reçoivent un environnement réduit et sont compilés sans réseau.
 - L'espace libre est vérifié avant de lancer la file.
+- L'arrêt tue `ffmpeg` (SIGKILL) : sur une demande douce, la version 8.0 traite tout le reste du fichier avant de sortir.
+- La progression compte les images vidéo copiées, car `out_time` reste bloqué sur un sous-titre isolé.
 
 ## Tests
 

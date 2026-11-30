@@ -137,6 +137,24 @@ let cancelled = Control(); cancelled.cancel()
 check(converter.convert(source, info: sourceInfo, options: Options(), folder: tmp, policy: .number, keepDates: false, control: cancelled) { _, _ in } == .cancelled, "arrêt")
 let left = (try! FileManager.default.contentsOfDirectory(atPath: tmp.path)).filter { $0.contains(".part.") }
 check(left.isEmpty, "aucun fichier partiel restant (\(left))")
+// Pause, reprise et arrêt en cours de conversion, avec un sous-titre isolé en début de fichier.
+let long = make("Long.mkv", ["-f", "lavfi", "-i", "testsrc2=size=320x240:rate=5:duration=1800",
+    "-f", "lavfi", "-i", "anoisesrc=duration=1800:sample_rate=48000", "-i", tmp.appendingPathComponent("s.srt").path,
+    "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "hevc_videotoolbox", "-ac", "6", "-c:a", "flac", "-c:s", "srt"])
+final class Mark: @unchecked Sendable { var seen = 0.0; var stoppedAt: Date? }
+let mark = Mark(), live = Control()
+let longOutcome = converter.convert(long, info: tools.probe(long)!, options: full, folder: tmp, policy: .number, keepDates: false, control: live) { f, _ in
+    guard f > 0.05, mark.stoppedAt == nil else { return }
+    mark.seen = f
+    live.pause(); Thread.sleep(forTimeInterval: 0.3); live.resume()
+    mark.stoppedAt = Date()
+    live.cancel()
+}
+check(mark.seen > 0.05 && mark.seen < 0.9, "progression malgré un sous-titre isolé (\(mark.seen))")
+check(longOutcome == .cancelled, "arrêt en cours de conversion")
+check(mark.stoppedAt.map { Date().timeIntervalSince($0) < 2 } ?? false, "arrêt immédiat")
+let remains = (try! FileManager.default.contentsOfDirectory(atPath: tmp.path)).filter { $0.contains(".part.") || $0.hasPrefix("Long") && !$0.hasSuffix(".mkv") }
+check(remains.isEmpty, "rien ne reste après l'arrêt (\(remains))")
 try? FileManager.default.removeItem(at: tmp)
 
 print("\(passed) vérifications réussies, \(failures) échec(s)")
