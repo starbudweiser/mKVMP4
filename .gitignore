@@ -1,0 +1,8 @@
+*.app/
+build/
+dist/
+.DS_Store
+Icon?
+PASSATION_*.md
+docs/screens/
+docs/*.html

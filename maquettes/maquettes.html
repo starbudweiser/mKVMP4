@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>mKVMP4 — Maquettes (comparaison des designs)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;background:#77777d;color:#fff;-webkit-font-smoothing:antialiased}
+.page{background:#0c0c0e;padding:14px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.page h1{font-size:17px}.page h1 b{color:#2dd4bf}
+.seg2{display:inline-flex;background:#232327;border-radius:999px;padding:3px}
+.seg2 button{border:0;background:none;color:#f5f5f7;font:inherit;font-weight:500;padding:5px 14px;border-radius:999px;cursor:pointer}
+.seg2 button.on{background:#0a84ff;color:#fff}
+.rad{display:none;align-items:center;gap:10px;color:#98989f}.rad.on{display:flex}
+.rad input{width:170px;accent-color:#0a84ff}.rad output{color:#fff;font-weight:600;min-width:22px}
+.legend{background:#0c0c0e;color:#98989f;padding:0 24px 12px}
+.stage{padding:28px;overflow:hidden}
+#scale{width:1160px;height:720px;margin:0 auto;transform-origin:top left}
+
+/* ---------- jetons communs (sombre commun / clair) ---------- */
+.win{width:1160px;height:720px;position:relative;overflow:hidden;background:var(--bg);color:var(--t);font-variant-numeric:tabular-nums;
+ --bg:#131316;--card:#1c1c1f;--raised:#232327;--float:#2c2c31;--line:#303035;--t:#f5f5f7;--t2:#98989f;--t3:#8a8a92;--m:#2dd4bf;
+ --acc:#0a84ff;--ok:#30d158;--warn:#ff9f0a;--err:#ff453a;--fill:rgba(255,255,255,.08);--fill2:rgba(255,255,255,.15);--sunk:#0c0c0e;--atext:#409cff;--bar:#404046}
+.win[data-th=clair]{--bg:#f5f5f7;--card:#fff;--raised:#fff;--float:#fff;--line:rgba(0,0,0,.10);--t:#1d1d1f;--t2:#62626a;--t3:#6e6e76;--m:#0f766e;
+ --acc:#007aff;--ok:#15803d;--warn:#a85c00;--err:#c81e14;--fill:rgba(0,0,0,.05);--fill2:rgba(0,0,0,.09);--sunk:#ebebeb;--atext:#0369a1;--bar:#d4d4d4}
+.m{color:var(--m)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.grow{flex:1;min-width:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}.run{color:var(--atext)}.wait{color:var(--t2)}
+.prog{height:4px;background:var(--bar);overflow:hidden;border-radius:99px;margin-top:5px}.prog i{display:block;height:100%;background:var(--acc)}
+.sw{width:38px;height:23px;border-radius:99px;background:var(--bar);position:relative;flex:none}
+.sw::after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:2px;left:2px}
+.sw.on{background:var(--ok)}.sw.on::after{left:17px}
+
+/* ================= SOCLE STANDARD ================= */
+.socle{border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.45);display:grid;grid-template-rows:40px 1fr 56px;grid-template-columns:300px 1fr;font-size:13px}
+.socle[data-th=clair]{--bg:#f2f2f2;--card:#fff;--raised:#fafafa;--float:#e6e6e6;--line:#d4d4d4;--t:#222;--t2:#555;--t3:#666;--acc:#0284c7;--sunk:#ebebeb}
+.socle .head{grid-column:1/3;background:var(--raised);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px 0 14px}
+.socle .brand{font-weight:700;font-size:15px;letter-spacing:.025em;margin-left:22px;margin-right:auto}
+.sbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 12px;background:var(--float);color:var(--t);border:0;border-radius:4px;font:inherit;white-space:nowrap}
+.sbtn.pri{background:#0369a1;color:#fff;font-weight:600}.sbtn.act{background:#fbbf24;color:#1a1a1a;font-weight:700}
+.socle .side{background:var(--raised);border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:14px;overflow:hidden;grid-row:2/4;position:relative}
+.socle .water{position:absolute;width:390px;left:0;bottom:-95px;color:var(--t);opacity:.05;pointer-events:none}
+.socle .h{font-size:11px;font-weight:700;letter-spacing:.025em;color:var(--t);margin-bottom:6px}
+.socle .opt{display:flex;gap:8px;padding:8px;border-radius:4px;background:var(--card);margin-bottom:4px}
+.socle .opt.on{background:var(--float)}
+.socle .radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--t3);flex:none;margin-top:1px}
+.socle .opt.on .radio{border:5px solid var(--acc);background:#fff}
+.socle .opt b{display:block}.socle .opt small{color:var(--t2);font-size:11.5px;display:block}
+.socle .field{height:36px;background:var(--sunk);display:flex;align-items:center;justify-content:space-between;padding:0 12px;margin-bottom:8px}
+.socle .lab{color:var(--t2);font-size:11.5px;margin-bottom:3px}
+.socle .check{display:flex;gap:8px;align-items:center;padding:3px 0}
+.socle .box{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--t3);display:grid;place-items:center;font-size:11px;flex:none}
+.socle .box.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.socle .main{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.socle .tools{display:flex;gap:6px;padding:10px 12px;align-items:center}
+.socle .tabs{display:flex;background:var(--sunk);border-radius:4px;padding:2px;margin-left:auto}
+.socle .tabs span{padding:4px 10px;color:var(--t2);border-radius:3px}.socle .tabs span.on{background:var(--float);color:var(--t)}
+.socle .thead,.socle .tr{display:grid;grid-template-columns:1fr 150px 120px 64px 180px;gap:12px;padding:0 14px;align-items:center}
+.socle .thead{height:28px;background:var(--raised);border-block:1px solid var(--line);color:var(--t2);font-size:11px;font-weight:700}
+.socle .tr{height:48px;border-bottom:1px solid var(--line)}
+.socle .tr.sel{background:var(--float)}
+.socle .tr small{color:var(--t3);font-size:11px;display:block}
+.socle .tr.sel .prog{background:var(--bar)}
+.socle .drop{flex:1;margin:10px 12px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--t2);gap:8px}
+.socle .foot{border-top:1px solid var(--line);background:var(--raised);display:flex;align-items:center;gap:16px;padding:0 12px 0 14px}
+.socle .foot .prog{width:260px;height:6px;border-radius:0;margin:4px 0 0}
+
+/* ============ FLAT MAT & FLAT ROUND ============ */
+.mat,.round{border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.4);--rp:13px;--rc:12px;--rr:10px;--rb:999px;--rt:12px}
+.round{--r:12;--rp:calc(var(--r)*1px);--rc:calc(var(--r)*1px);--rr:calc(var(--r)*1px);--rb:calc(var(--r)*.75px);--rt:calc(var(--r)*1px);
+ border-radius:calc(var(--r)*.5px + 10px)}
+.panel{position:absolute;left:8px;top:8px;bottom:8px;width:300px;background:var(--raised);border-radius:var(--rp);box-shadow:0 0 0 .5px var(--line);display:flex;flex-direction:column;padding:0 10px 10px;overflow:hidden}
+.panel .top{height:46px;display:flex;align-items:center;padding-left:12px;gap:18px;flex:none}
+.panel .brand{font-weight:700;font-size:15px;margin-left:auto;padding-right:6px}
+.sec{font-size:11px;font-weight:600;color:var(--t2);padding:10px 10px 5px}
+.group{background:var(--fill);border-radius:var(--rr);overflow:hidden;flex:none}
+.line{min-height:36px;display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:.5px solid var(--line)}.line:last-child{border:0}
+.line .v{margin-left:auto;color:var(--t2);font-size:12px;display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.line .v svg{width:12px;height:12px}
+.line small{display:block;color:var(--t2);font-size:11px}
+.preset{align-items:flex-start;padding:9px 10px}.preset.on{background:var(--fill2)}
+.dotr{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--t3);flex:none;margin-top:1px}
+.on>.dotr{box-shadow:inset 0 0 0 5px var(--acc);background:#fff}
+.pbot{margin-top:auto;display:flex;gap:8px;align-items:center}
+.cap{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 15px;border-radius:var(--rb);background:var(--fill);color:var(--t);font-size:12.5px;font-weight:500;white-space:nowrap}
+.cap.pri{background:var(--acc);color:#fff}.cap.sq{width:34px;padding:0}
+.cap.surf{background:var(--raised);box-shadow:0 0 0 .5px var(--line);height:36px}
+.bar{position:absolute;left:316px;right:8px;top:8px;height:44px;display:flex;align-items:center;gap:10px}
+.id{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 8px;background:var(--raised);box-shadow:0 0 0 .5px var(--line);border-radius:var(--rb);position:relative;overflow:hidden}
+.id>svg{flex:none}.id b{display:block;font-size:13px}.id small{display:block;font-size:11px;color:var(--t2)}
+.id u{position:absolute;left:0;bottom:0;height:2.5px;width:37%;background:var(--acc)}
+.content{position:absolute;left:316px;right:8px;top:60px;bottom:8px;background:var(--card);border-radius:var(--rc);box-shadow:0 0 0 .5px var(--line);display:flex;flex-direction:column;overflow:hidden}
+.filters{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:.5px solid var(--line)}
+.seg{display:inline-flex;background:var(--fill);border-radius:var(--rb);padding:2px}
+.seg span{padding:4px 13px;font-size:12px;border-radius:var(--rb);color:var(--t2);white-space:nowrap}.seg span.on{background:var(--fill2);color:var(--t);font-weight:600}
+.search{margin-left:auto;display:flex;gap:7px;align-items:center;height:30px;width:210px;padding:0 12px;border-radius:var(--rb);background:var(--fill);color:var(--t2);font-size:12px}
+.rows{padding:6px 8px;display:flex;flex-direction:column;overflow:hidden}
+.r{display:grid;grid-template-columns:30px minmax(0,1fr) 70px 190px;gap:12px;align-items:center;height:50px;padding:0 8px;border-bottom:.5px solid var(--line)}
+.r.sel{background:var(--fill2);border-radius:var(--rr);border-color:transparent}
+.r small{display:block;font-size:11px;color:var(--t2)}.r .size{text-align:right;color:var(--t2);font-size:12px}
+.tile{width:30px;height:30px;border-radius:27%;background:var(--fill);display:grid;place-items:center;color:var(--t2)}
+.drop{flex:1;margin:8px 12px;border:1px dashed var(--line);border-radius:var(--rr);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--t2);font-size:12px}
+.foot{height:60px;flex:none;border-top:.5px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 12px 0 16px}
+.foot .prog{height:6px;width:200px;margin:5px 0 0}
+.foot small{color:var(--t2);font-size:11px}
+/* Flat Round : couleur */
+.round .tile{color:#fff}
+.round .tile.ok{background:#30d158}.round .tile.run{background:var(--acc)}.round .tile.warn{background:#ff9f0a}.round .tile.err{background:#ff453a}.round .tile.wait{background:#5e5ce6}
+.round .r{grid-template-columns:30px minmax(0,1fr) 70px 190px;height:52px}
+.round .pill{display:inline-flex;gap:5px;align-items:center;height:22px;padding:0 9px;border-radius:var(--rb);background:color-mix(in srgb,currentColor 16%,transparent);font-size:11.5px;font-weight:600;white-space:nowrap}
+.pico{width:28px;height:28px;border-radius:calc(var(--r)*.75px);display:grid;place-items:center;color:#fff;flex:none}
+.round .line{min-height:40px}
+.round .sec{padding-top:8px}
+</style></head><body>
+
+<div class="page">
+ <h1><b>m</b>KVMP4 — écran principal</h1>
+ <span class="seg2" id="tabs"><button data-d="socle">Socle standard</button><button data-d="mat">Flat Mat</button><button data-d="round">Flat Round</button></span>
+ <span class="seg2" id="themes"><button data-th="sombre">Sombre</button><button data-th="clair">Clair</button></span>
+ <span class="rad" id="rad">Arrondis <input type="range" id="rr" min="0" max="26" value="12"><output id="rrv">12</output>
+  <span class="seg2" id="presets"><button data-v="4">Discret</button><button data-v="12">mFRAMES</button><button data-v="18">Rond</button><button data-v="26">Très rond</button></span></span>
+</div>
+<div class="legend" id="legend"></div>
+<div class="stage"><div id="scale"><div id="win"></div></div></div>
+
+<script>
+const P={plus:'M12 5v14M5 12h14',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+play:'M7 5l12 7-12 7z',pause:'M9 5v14M15 5v14',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',help:'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
+gear:'M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',check:'M5 12l5 5 9-10',warn:'M12 4l9 16H3zM12 10v4M12 17h.01',
+x:'M6 6l12 12M18 6L6 18',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',film:'M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4',
+chev:'M8 9l4-4 4 4M8 15l4 4 4-4',sync:'M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',
+sound:'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6',cc:'M3 6h18v12H3zM7 14h4M13 14h4M7 10.500h2'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const brand='<span class="m">m</span>KVMP4';
+const F=[
+ ['Voyage.au.Japon.2160p.mkv','HEVC · E-AC-3 5.1 · 3 sous-titres','18,4 Go','ok','check','Terminé en 41 s'],
+ ['Les.Carnets.de.Bord.S01E01.mkv','H.264 · AC-3 · 2 sous-titres','2,1 Go','ok','check','Terminé en 6 s'],
+ ['Les.Carnets.de.Bord.S01E02.mkv','H.264 · AC-3 · 2 sous-titres','2,3 Go','run','sync','62 % · 214×',62],
+ ['Les.Carnets.de.Bord.S01E03.mkv','H.264 · AC-3 · 2 sous-titres','2,2 Go','run','sync','18 % · 197×',18],
+ ['Concert.Montreux.Live.mkv','H.264 · PCM → AAC · sous-titres PGS ignorés','8,7 Go','warn','warn','Terminé avec réserve'],
+ ['Documentaire.Les.Glaciers.mkv','VC-1 · AC-3 · lecture non garantie','11,2 Go','warn','warn','Réserve : VC-1'],
+ ['Archive.Famille.2009.mkv','H.264 · AC-3 · fichier incomplet','0,7 Go','err','x','Échec'],
+ ['Les.Carnets.de.Bord.S01E04.mkv','H.264 · AC-3 · 2 sous-titres','2,2 Go','wait','clock','En attente'],
+ ['Les.Carnets.de.Bord.S01E05.mkv','H.264 · AC-3 · 2 sous-titres','2,4 Go','wait','clock','En attente'],
+];
+const state=f=>`<div class="${f[3]}"><div style="display:flex;gap:6px;align-items:center">${ic(f[4])}<span>${f[5]}</span></div>${f[6]?`<div class="prog"><i style="width:${f[6]}%"></i></div>`:''}</div>`;
+const dropTxt='Déposez des fichiers MKV ou des dossiers entiers. Aucun fichier d’origine n’est modifié.';
+
+function socle(){
+ const rows=F.map((f,i)=>`<div class="tr${i==2?' sel':''}"><div style="min-width:0"><div class="one">${f[0]}</div><small class="one">Films / À convertir</small></div><small class="one" style="font-size:11.5px;color:var(--t2)">${f[1].split(' · ').slice(0,2).join(' · ')}</small><small class="one ${f[3]=='warn'||f[3]=='err'?f[3]:''}" style="font-size:11.5px">${f[3]=='warn'||f[3]=='err'?['Sous-titres PGS','Vidéo VC-1','Fichier incomplet'][i-4]:f[1].split(' · ')[2]}</small><span style="text-align:right">${f[2]}</span>${state(f)}</div>`).join('');
+ return `<div class="head"><span class="lights"><i></i><i></i><i></i></span><span class="brand">${brand}</span><span class="sbtn">${ic('help')}FAQ</span><span class="sbtn">${ic('gear')}Réglages</span></div>
+ <div class="side">
+  <svg class="water" viewBox="100 100 824 824" fill="none" stroke="currentColor" stroke-width="62" stroke-linecap="round"><path d="M270.7 424A258 258 0 0 1 700 334M753.3 600A258 258 0 0 1 324 690"/><path fill="currentColor" d="M444 400L640 512L444 624ZM765 405L646 380L746 276ZM259 619L378 644L278 748Z"/></svg>
+  <span class="sbtn act" style="height:56px;font-size:14px;flex:none">${ic('plus')}Ajouter des fichiers MKV</span>
+  <div><div class="h">Mode de conversion</div>
+   <div class="opt on"><i class="radio"></i><div><b>Rapide</b><small>Copie vidéo et audio. Lisible sur la plupart des lecteurs.</small></div></div>
+   <div class="opt"><i class="radio"></i><div><b>Compatibilité parfaite</b><small>Audio converti en AAC. Plus lent.</small></div></div></div>
+  <div><div class="h">Pistes</div><div class="lab">Audio</div><div class="field"><span>Toutes les pistes</span>${ic('chev')}</div>
+   <div class="lab">Sous-titres</div><div class="field"><span>Intégrés au MP4</span>${ic('chev')}</div>
+   <div class="check"><i class="box on">✓</i>Garder les chapitres</div></div>
+  <div><div class="h">Destination</div><div class="field"><span>À côté de la source</span>${ic('chev')}</div>
+   <div class="lab">Fichiers en parallèle</div><div class="field"><span style="color:var(--atext)">2</span>${ic('chev')}</div>
+   <div class="check"><i class="box"></i>Mettre le MKV à la corbeille après succès</div></div>
+ </div>
+ <div class="main">
+  <div class="tools"><span class="sbtn">${ic('folder')}Ajouter un dossier</span><span class="sbtn">${ic('trash')}Retirer les terminés</span>
+   <span class="tabs"><span class="on">Tous 340</span><span>En attente 211</span><span>Terminés 126</span><span>À vérifier 3</span></span></div>
+  <div class="thead"><span>FICHIER</span><span>PISTES</span><span>REMARQUE</span><span style="text-align:right">TAILLE</span><span>ÉTAT</span></div>
+  ${rows}
+  <div class="drop">${ic('film')}${dropTxt}</div>
+ </div>
+ <div class="foot"><div><div><b>127 sur 340</b> <span style="color:var(--t2)">· environ 14 min restantes · 480 Mo/s</span></div><div class="prog"><i style="width:37%"></i></div></div><span class="grow"></span><span class="sbtn" style="height:36px">ARRÊTER</span><span class="sbtn pri" style="height:36px;min-width:140px">${ic('pause')}PAUSE</span></div>`;
+}
+
+function flat(round){
+ const pico=(c,n)=>round?`<span class="pico" style="background:${c}">${ic(n)}</span>`:'';
+ const line=(c,n,l,v)=>`<div class="line">${pico(c,n)}<span>${l}</span><span class="v">${v}</span></div>`;
+ const menu=t=>t+ic('chev');
+ const rows=F.slice(0,8).map((f,i)=>`<div class="r${i==2?' sel':''}"><span class="tile ${f[3]}">${ic('film')}</span><div style="min-width:0"><div class="one">${f[0]}</div><small class="one">${f[1]}</small></div><div></div><span class="size">${f[2]}</span>${round&&!f[6]?`<div><span class="pill ${f[3]}">${ic(f[4])}${f[5]}</span></div>`:state(f)}</div>`).join('').replaceAll('<div></div>','');
+ return `<div class="panel"><div class="top"><span class="lights"><i></i><i></i><i></i></span><span class="brand">${brand}</span></div>
+  <div class="sec">Mode de conversion</div><div class="group">
+   <div class="line preset on"><i class="dotr"></i>${round?'':''}<div>Rapide<small>Copie vidéo et audio. Lisible sur la plupart des lecteurs.</small></div></div>
+   <div class="line preset"><i class="dotr"></i><div>Compatibilité parfaite<small>Audio converti en AAC. Plus lent.</small></div></div></div>
+  <div class="sec">Pistes</div><div class="group">
+   ${line('#5e5ce6','sound','Audio',menu('Toutes'))}${line('#bf5af2','cc','Sous-titres',menu('Intégrés'))}${line('#30b0c7','film','Chapitres','<i class="sw on"></i>')}</div>
+  <div class="sec">Sortie</div><div class="group">
+   ${line('#ff9f0a','folder','Destination',menu('Près de la source'))}${line('#0a84ff','bolt','En parallèle',menu('2 fichiers'))}${line('#ff453a','trash','MKV à la corbeille','<i class="sw"></i>')}</div>
+  <div class="pbot"><span class="cap grow"><span style="color:var(--acc);display:flex">${ic('plus')}</span>Ajouter…</span><span class="cap sq">${ic('gear')}</span></div>
+ </div>
+ <div class="bar"><div class="id" style="min-width:250px"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="100 100 824 824">
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#0d9488"/>
+  <g fill="none" stroke="#fff" stroke-width="62" stroke-linecap="round">
+    <path d="M 270.7 424 A 258 258 0 0 1 700 334"/>
+    <path d="M 753.3 600 A 258 258 0 0 1 324 690"/>
+  </g>
+  <g fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round">
+    <path d="M 765 405 L 646 380 L 746 276 Z"/>
+    <path d="M 259 619 L 378 644 L 278 748 Z"/>
+    <path d="M 444 400 L 640 512 L 444 624 Z" stroke="#fde047" fill="#fde047" stroke-width="38"/>
+  </g>
+</svg><div><b>File d’attente</b><small>340 fichiers · 912 Go</small></div><u></u></div><span class="grow"></span>
+  <span class="cap surf">${ic('folder')}Ajouter un dossier</span><span class="cap surf">${ic('trash')}Retirer les terminés</span><span class="cap surf">${ic('help')}FAQ</span></div>
+ <div class="content">
+  <div class="filters"><span class="seg"><span class="on">Tous 340</span><span>En attente 211</span><span>Terminés 126</span><span>À vérifier 3</span></span><span class="search">${ic('search')}Rechercher un fichier</span></div>
+  <div class="rows">${rows}</div>
+  <div class="drop">${dropTxt.split('. ')[0]}.</div>
+  <div class="foot"><div><b>127 sur 340</b> <small>· environ 14 min restantes · 480 Mo/s</small><div class="prog"><i style="width:37%"></i></div></div><span class="grow"></span><small>Aucun MKV n’est modifié</small><span class="cap">Arrêter</span><span class="cap pri" style="min-width:120px">${ic('pause')}Pause</span></div>
+ </div>`;
+}
+
+const L={socle:'Socle standard : plat, dense, colonnes détaillées (pistes, remarque), un seul bouton ambre pour ajouter des fichiers.',
+mat:'Flat Mat : aspect natif macOS, panneau latéral mat, capsules d’outils, couleurs réservées aux états.',
+round:'Flat Round : Flat Mat plus coloré (pastilles, tuiles par état, pilules). Le curseur règle les arrondis.'};
+const q=new URLSearchParams(location.search);
+let d=q.get('d')||'socle',th=q.get('th')||'sombre',r=+(q.get('r')||12);
+const win=document.getElementById('win');
+function render(){
+ win.className='win '+d;win.dataset.th=th;win.style.setProperty('--r',r);
+ win.innerHTML=d=='socle'?socle():flat(d=='round');
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d==d));
+ document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.th==th));
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.v==r));
+ document.getElementById('rad').classList.toggle('on',d=='round');
+ document.getElementById('rr').value=r;document.getElementById('rrv').textContent=r;
+ document.getElementById('legend').textContent=L[d];fit();
+}
+function fit(){const s=Math.min(1,(innerWidth-48)/1160),e=document.getElementById('scale');e.style.transform=`scale(${s})`;e.style.marginLeft=s<1?'0':'auto';e.parentNode.style.height=(720*s+56)+'px';e.parentNode.style.padding=s<1?'28px 24px':'28px'}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{d=b.dataset.d;render()});
+document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{th=b.dataset.th;render()});
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{r=+b.dataset.v;render()});
+document.getElementById('rr').oninput=e=>{r=+e.target.value;render()};
+addEventListener('resize',fit);render();
+</script>
+</body></html>
