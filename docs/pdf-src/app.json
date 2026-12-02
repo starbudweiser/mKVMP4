@@ -1,0 +1,21 @@
+{
+  "nom": "mKVMP4",
+  "lettre": 0,
+  "accent": "#0f6a63",
+  "version": "1.0.0",
+  "date": [
+    "1er décembre 2026",
+    "December 1, 2026"
+  ],
+  "collection": "DESKTOP MAC TOOLKIT",
+  "auteurs": "Starbudweiser & Claude Code (Anthropic)",
+  "licence": "MIT",
+  "depot": "github.com/starbudweiser/mKVMP4",
+  "icone": "../../assets/icone-1024.png",
+  "img": "../img",
+  "sortie": "..",
+  "documents": [
+    "guide",
+    "presentation"
+  ]
+}
