@@ -14,7 +14,7 @@ DEST="$HOME/Applications/Applications Personnelles"
 
 # fichiers communs : Socle et mise à jour automatique, recopiés à chaque build
 [ -f "$TOOLS/DESIGN/Socle/swift/Socle.swift" ] && cp "$TOOLS/DESIGN/Socle/swift/Socle.swift" Sources/App/Socle.swift
-for f in Updater.swift UpdaterView.swift; do [ -f "$TOOLS/MAC/_tools/shared/$f" ] && cp "$TOOLS/MAC/_tools/shared/$f" Sources/App/$f; done
+for f in Updater.swift UpdaterView.swift; do [ -f "/Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/$f" ] && cp "/Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/$f" Sources/App/$f; done
 ./ffmpeg/build_ffmpeg.sh
 FF="$HOME/Library/Caches/mKVMP4-ffmpeg/out/bin"
 
@@ -30,7 +30,7 @@ for l in fr en es it; do mkdir -p "$APP/Contents/Resources/$l.lproj"; done
 cp licenses/* LICENSE THIRD_PARTY_LICENSES.md "$APP/Contents/Resources/Licenses/"
 rm -rf build
 
-SIGN="$TOOLS/MAC/_tools/sign_app.sh"
+SIGN="/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh"
 if [ -x "$SIGN" ]; then "$SIGN" "$APP"; else codesign --force --deep -s - "$APP"; fi
 LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 # la copie du dossier du projet ne doit pas s'ajouter à « Ouvrir avec »

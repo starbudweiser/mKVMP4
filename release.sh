@@ -1,13 +1,13 @@
 #!/bin/zsh
 # Publie une version : compile, signe Developer ID, notarise, agrafe, crée la release GitHub vX.Y.Z.
-# Usage : ./release.sh 1.0.0            (notes : _tools/changelogs/mKVMP4_<version>.txt, 4 langues obligatoires)
+# Usage : ./release.sh 1.0.0            (notes : DEV/_TOOLS/changelogs/mKVMP4_<version>.txt, 4 langues obligatoires)
 #   NO_PUBLISH=1   : compile et notarise seulement ; le paquet reste dans ~/Library/Caches/mKVMP4-release/<version>/
 #   PUBLISH_ONLY=1 : publie le paquet déjà préparé
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION="${1:?Usage : ./release.sh <version>}"
 TAG="v$VERSION"
-TOOLS=/Volumes/SKYRIM/TOOLS/MAC/_tools
+TOOLS="/Volumes/OWC 6To/TAF/DEV/_TOOLS"
 OUT="$HOME/Library/Caches/mKVMP4-release/$VERSION"
 ZIP="$OUT/mKVMP4-$VERSION-macOS-arm64.zip"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Modifications non commitées : commitez d'abord." >&2; exit 1; }
